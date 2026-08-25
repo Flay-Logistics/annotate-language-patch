@@ -1,0 +1,12 @@
+# NEVER commit: contains Annotate's proprietary code
+backup/
+*.asar
+*.asar.orig
+*.orig
+
+# models
+*.bin
+
+# macOS
+.DS_Store
+node_modules/
