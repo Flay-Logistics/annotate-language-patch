@@ -4,10 +4,10 @@
 German, Spanish — anything but English — you don't get a bad transcript, you get *invented
 English*:
 
-> **Spoken (Italian):** «Buongiorno, sono Manuel della Flay Logistics. Oggi controlliamo il motore
-> degli imballaggi e le misure dei colli in produzione.»
+> **Spoken (Italian):** «Buongiorno, sono il responsabile della Acme Sistemi. Oggi controlliamo il
+> motore della pompa e le misure dei pezzi in produzione.»
 >
-> **Annotate writes:** `Bonjournau, Sonom an'wildilaflilogistics Ojikontroliamo-mothoridelimbalajelemizuridekalimprudutione`
+> **Annotate writes:** `Bonjour nó, Sonuíl-Réspon sabile de laac mesistemí, Ajíkontroliamo moteur de la pompile mesuré de patein pruducione.`
 
 There is no language setting in the app. This repo fixes it on your own installed copy, and —
 more importantly — writes down the two-line fix so it can be fixed properly upstream.
@@ -79,15 +79,17 @@ patch returns `null` and the app silently falls back to the WASM model** — not
 
 Measured on the same Italian sentences with microphone-like noise:
 
-| engine | «Il collo numero 47 **è fuori misura, la commessa va rifatta**» | per segment |
-|---|---|---|
-| `whisper-tiny.en` (stock) | *"Bonjournau, Sonom an'wildilaflilogistics…"* | — |
-| `whisper-tiny` multilingual | «i colon numero 47 e tu a rimisura, la commessa varipatta» | ~1× |
-| `whisper-base` multilingual | «Il collo numero 47 è tua rimisura, la commessa varie fatta» | ~2× |
-| `whisper-small` in-app | «Il collo numero 47 è fuori misura, la commessa va rifatta» | ~6× — **overruns the 45s timeout** |
-| **whisper.cpp `large-v3-turbo`** | **«Il collo numero 47 è fuori misura, la commessa va rifatta»** | **0.6 s** |
+Spoken: «Il pacco numero quarantasette **è fuori misura, l'ordine va rifatto**.»
 
-Measured inside the patched app: **612 ms** for 4.2 s of audio, with 11 word-level timestamps.
+| engine | what came out | per segment |
+|---|---|---|
+| `whisper-tiny.en` (stock) | *"Thank you very much. Thank you very much."* | — |
+| `whisper-tiny` multilingual | «il fatto numero 47 e tu a rimisura, l'ordine varie fatto» | ~1× |
+| `whisper-base` multilingual | «Il fatto numero 47 è tua rimisura, l'orgine va rifatto» | ~2× |
+| `whisper-small` in-app | «Il pacco numero 47 è fuori misura, l'ordine va rifatto» | ~6× — **overruns the 45s timeout** |
+| **whisper.cpp `large-v3-turbo`** | **«Il pacco numero 47 è fuori misura, l'ordine va rifatto»** | **0.66 s** |
+
+Measured inside the patched app: **663 ms** for 4.0 s of audio, with 10 word-level timestamps.
 
 ---
 
@@ -122,11 +124,12 @@ Then quit and reopen Annotate. `--language` takes the **full English name** of t
 99 languages Whisper supports. `install.sh --language` takes the **two-letter code** (`it`, `de`,
 `es`, …).
 
-### The `--prompt` is worth setting
+### The `--prompt` is worth setting — within limits
 
-It teaches whisper.cpp your vocabulary — product names, jargon, proper nouns. In our testing it
-turned *"transpat"* into *"Transpack"*. It also **reduces hallucination**: on noise with no
-speech, without a prompt Whisper invented *"Grazie."*; with one it wrote *"..."*.
+It biases whisper.cpp toward your vocabulary: product names, jargon, proper nouns. It is not
+magic. On four deliberately hard invented brand names in noisy Italian it fixed **one**
+(*"Belmarc"* → *"Velmax"*), left two unchanged, and one was already correct without it. Worth
+setting; don't count on it.
 
 ---
 
@@ -203,8 +206,9 @@ clear error and writes nothing**.
 ## Limitations
 
 - **macOS only.** The patch logic is portable; the service and the tray toggle are not.
-- **Proper nouns stay hard.** "Flay" and "Fly" are homophones; `--prompt` helps, it does not
-  guarantee.
+- **Proper nouns stay hard.** Invented or foreign brand names are the weak spot — a name that is
+  a homophone of a common word usually loses. `--prompt` helps sometimes (1 of 4 in our test),
+  not reliably.
 - **One language at a time.** Transformers.js v4 has no auto-detect in this pipeline, and the
   service is started with a fixed `-l`.
 - **The service costs ~750 MB of RAM** while loaded (0% CPU idle). The tray checkbox frees it.
@@ -230,8 +234,8 @@ Every run of `patch-asr.mjs` then re-checks, and writes nothing unless all of it
 - the rebuilt archive is reopened and both patched files are read back byte-exact, with matching
   integrity hashes, *before* the real `app.asar` is replaced.
 
-The injected worker code was additionally executed against a live server: 612 ms round trip,
-correct text, 11 word timestamps, correct shape — and `null` when the server is stopped.
+The injected worker code was additionally executed against a live server: 663 ms round trip,
+correct text, 10 word timestamps, correct shape — and `null` when the server is stopped.
 
 ---
 

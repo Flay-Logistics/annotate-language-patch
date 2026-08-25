@@ -7,10 +7,10 @@
 [Annotate](https://xannotate.com) trascrive **sempre in inglese**. Se parli italiano non ottieni
 una trascrizione imprecisa: ottieni **inglese inventato**, fonetico.
 
-> **Detto:** «Buongiorno, sono Manuel della Flay Logistics. Oggi controlliamo il motore degli
-> imballaggi e le misure dei colli in produzione.»
+> **Detto:** «Buongiorno, sono il responsabile della Acme Sistemi. Oggi controlliamo il motore
+> della pompa e le misure dei pezzi in produzione.»
 >
-> **Scritto da Annotate:** `Bonjournau, Sonom an'wildilaflilogistics Ojikontroliamo-mothoridelimbalajelemizuridekalimprudutione`
+> **Scritto da Annotate:** `Bonjour nó, Sonuíl-Réspon sabile de laac mesistemí, Ajíkontroliamo moteur de la pompile mesuré de patein pruducione.`
 
 Causa: il modello Whisper incorporato è `Xenova/whisper-tiny.en`, **solo inglese**, e l'app non
 passa mai il parametro `language`. Nell'app non c'è nessuna impostazione per cambiarlo.
@@ -50,12 +50,15 @@ Riapri Annotate.
 
 Stesse frasi italiane, stesso rumore da microfono:
 
-| motore | «Il collo numero 47 **è fuori misura, la commessa va rifatta**» | tempo |
+Detto: «Il pacco numero quarantasette **è fuori misura, l'ordine va rifatto**.»
+
+| motore | cosa è uscito | tempo |
 |---|---|---|
-| `whisper-tiny.en` (di fabbrica) | «Bonjournau, Sonom an'wildilaflilogistics…» | — |
-| `whisper-tiny` multilingua | «i colon numero 47 e tu a rimisura, la commessa varipatta» | ~1× |
-| `whisper-base` multilingua | «Il collo numero 47 è tua rimisura, la commessa varie fatta» | ~2× |
-| **whisper.cpp `large-v3-turbo`** | **«Il collo numero 47 è fuori misura, la commessa va rifatta»** | **0,6 s** |
+| `whisper-tiny.en` (di fabbrica) | «Thank you very much. Thank you very much.» | — |
+| `whisper-tiny` multilingua | «il fatto numero 47 e tu a rimisura, l'ordine varie fatto» | ~1× |
+| `whisper-base` multilingua | «Il fatto numero 47 è tua rimisura, l'orgine va rifatto» | ~2× |
+| `whisper-small` nell'app | «Il pacco numero 47 è fuori misura, l'ordine va rifatto» | ~6× — sfonda il timeout di 45 s |
+| **whisper.cpp `large-v3-turbo`** | **«Il pacco numero 47 è fuori misura, l'ordine va rifatto»** | **0,66 s** |
 
 ## L'interruttore nel menù
 
@@ -70,11 +73,12 @@ subito sopra «Quit Annotate»:
 
 La scelta resta anche dopo il riavvio del Mac.
 
-## Il `--prompt` conviene metterlo
+## Il `--prompt` conviene metterlo, ma non fa miracoli
 
-Insegna a whisper.cpp le parole di casa tua: nomi di prodotti, sigle, nomi propri. Nelle nostre
-prove ha trasformato «transpat» in «Transpack». E **riduce le allucinazioni**: su rumore senza
-voce, senza prompt Whisper inventava «Grazie.», con il prompt scrive «...».
+Orienta whisper.cpp verso le parole di casa tua: nomi di prodotti, sigle, nomi propri. Su quattro
+nomi di marca inventati apposta difficili, in italiano rumoroso, ne ha corretto **uno**
+(«Belmarc» → «Velmax»), due sono rimasti sbagliati e uno era già giusto anche senza. Mettilo, ma
+non contarci.
 
 ## Tornare indietro
 
